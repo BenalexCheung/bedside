@@ -108,7 +108,9 @@ pnpm dev          # 自动先运行 pnpm books
 | `books/` | 公有领域作品，例如示例书《吶喊》 | 是 |
 | `library/` | 你自己的书（受版权保护） | 否。它是一个独立的**私有**仓库，克隆到这个位置即可 |
 
-构建脚本会同时读取这两个目录。线上部署默认只包含 `books/`；`library/` 只应部署到带访问保护的站点。
+本地构建会读取 `books/` 和存在的 `library/`。Deploy 工作流还会将私有仓库 `BenalexCheung/bedside-books` 检出到 `library/`，两处书籍都会进入部署产物。
+
+**部署前请先为站点设置访问保护。** 私有仓库的权限不会保护发布后的正文、插图和搜索数据。在主仓库的 Actions Secrets 中添加 `BOOKS_TOKEN`，使用仅对 `bedside-books` 授予 Contents 只读权限的 fine-grained PAT。缺少令牌或读取失败时，工作流会停止部署。
 
 ## 添加书籍
 
