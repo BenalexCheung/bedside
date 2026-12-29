@@ -1,0 +1,24 @@
+node_modules
+dist
+.env.local
+.wrangler
+# 由 scripts/build-books.ts 生成
+public/data/books
+public/data/books.json
+public/data/search-map.json
+# 由 scripts/fetch-discussions.ts 生成
+public/data/notes
+.DS_Store
+*.tsbuildinfo
+# 根目录是放新书的“收件箱”，整理进 books/ 后才纳入版本库
+/*.txt
+/*.epub
+/*.pdf
+/*.mobi
+/*.azw3
+
+# GitHub App 凭据（含 client secret 与私钥）
+worker/.app-credentials.json
+
+# 私有书库：独立的 git 仓库（推送到私有远程），不纳入本仓库
+library/

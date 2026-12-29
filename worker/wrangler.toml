@@ -1,0 +1,7 @@
+name = "bedside-oauth"
+main = "oauth.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+GH_CLIENT_ID = "Iv23li4naG53whoCgKRh"
+ALLOWED_ORIGINS = "https://benalexcheung.github.io,http://localhost:5173"

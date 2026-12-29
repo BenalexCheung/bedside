@@ -1,0 +1,59 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  # 有人发想法/回复时重新生成游客可见的快照
+  discussion:
+    types: [created, edited, deleted]
+  discussion_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  discussions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_GH_REPO: ${{ vars.VITE_GH_REPO }}
+      VITE_GH_CATEGORY: ${{ vars.VITE_GH_CATEGORY }}
+      VITE_GH_CLIENT_ID: ${{ vars.VITE_GH_CLIENT_ID }}
+      VITE_OAUTH_PROXY: ${{ vars.VITE_OAUTH_PROXY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Snapshot thoughts from Discussions
+        run: pnpm notes:snapshot
+        env:
+          # 笔记仓库就是本仓库时用 GITHUB_TOKEN；若是别的仓库，换成有 discussions:read 的 PAT
+          GITHUB_TOKEN: ${{ secrets.NOTES_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ vars.VITE_GH_REPO }}
+          GH_CATEGORY: ${{ vars.VITE_GH_CATEGORY }}
+      - run: pnpm build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
